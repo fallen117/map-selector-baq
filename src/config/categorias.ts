@@ -16,7 +16,7 @@ export interface CategoriaCatalogo {
   Icono: LucideIcon
 }
 
-/** Catálogo predefinido de iconos disponibles al crear un punto. */
+/** Catálogo de respaldo mientras no se carga el catálogo desde Supabase. */
 export const CATEGORIAS: CategoriaCatalogo[] = [
   { nombre: 'Tienda', icono: 'ShoppingBag', color: '#3F6FB5', Icono: ShoppingBag },
   {
@@ -51,42 +51,34 @@ export function colorParaNombre(nombre: string) {
   return PALETA_CATEGORIAS[suma % PALETA_CATEGORIAS.length]
 }
 
-const categoriasPersonalizadas = new Map<string, CategoriaCatalogo>()
+/**
+ * Catálogo vigente. Se alimenta de Supabase para que cualquier POI (incluso
+ * uno predefinido) pueda eliminarse sin que reaparezca desde el código.
+ * `null` significa "todavía no se cargó", por eso se usa el respaldo.
+ */
+let catalogoActivo: CategoriaCatalogo[] | null = null
 
-/** Registra las categorías leídas de Supabase para resolverlas en toda la UI. */
-export function registrarCategoriasPersonalizadas(
+export function registrarCategorias(
   filas: Array<{ nombre: string; icono_nombre: string; color_hex: string }>,
 ) {
-  categoriasPersonalizadas.clear()
-
-  for (const fila of filas) {
-    const nombre = fila.nombre.trim()
-    if (
-      !nombre ||
-      CATEGORIAS.some((categoria) => categoria.nombre === nombre)
-    ) {
-      continue
-    }
-
-    categoriasPersonalizadas.set(nombre, {
-      nombre,
+  catalogoActivo = filas
+    .map((fila) => ({
+      nombre: fila.nombre.trim(),
       icono: fila.icono_nombre,
       color: colorSeguro(fila.color_hex),
       Icono: buscarIcono(fila.icono_nombre) ?? MapPin,
-    })
-  }
+    }))
+    .filter((categoria) => Boolean(categoria.nombre))
 }
 
 export function buscarCategoria(nombre: string | null | undefined) {
   if (!nombre) return null
-  return (
-    CATEGORIAS.find((categoria) => categoria.nombre === nombre) ??
-    categoriasPersonalizadas.get(nombre) ??
-    null
-  )
+  return (catalogoActivo ?? CATEGORIAS).find(
+    (categoria) => categoria.nombre === nombre,
+  ) ?? null
 }
 
-/** Catálogo completo (predefinido + personalizado) para filtros y formularios. */
+/** Catálogo completo para filtros y formularios. */
 export function todasLasCategorias(): CategoriaCatalogo[] {
-  return [...CATEGORIAS, ...categoriasPersonalizadas.values()]
+  return catalogoActivo ?? CATEGORIAS
 }

@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Crosshair, Plus, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react'
+import {
+  Crosshair,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react'
 import LightPillar from '../LightPillar'
 import type { CategoriaCatalogo } from '../../config/categorias'
 import { RUTAS_IMAGENES } from '../../config/imagenes'
@@ -27,6 +34,7 @@ interface Props {
   onCancelarEdicion: () => void
   onGuardar: (nuevo: NuevoPunto) => Promise<void>
   onAbrirPersonalizado: () => void
+  onPedirEliminacionCategoria: () => void
   onSeleccionar: (punto: PuntoInteres) => void
   onEditar: (punto: PuntoInteres) => void
   onEliminar: (id: string) => Promise<boolean>
@@ -50,6 +58,7 @@ export function PanelLateral({
   onCancelarEdicion,
   onGuardar,
   onAbrirPersonalizado,
+  onPedirEliminacionCategoria,
   onSeleccionar,
   onEditar,
   onEliminar,
@@ -129,7 +138,17 @@ export function PanelLateral({
           categoriaActiva={categoriaActiva}
           onCategoria={onCategoria}
         />
-        <div className="px-6 pb-3">
+        <div className="space-y-2 px-6 pb-3">
+          {categoriaActiva && (
+            <button
+              type="button"
+              onClick={onPedirEliminacionCategoria}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3 py-2 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-100 active:bg-onyx active:text-white"
+            >
+              <Trash2 size={14} />
+              Eliminar POI “{categoriaActiva}”
+            </button>
+          )}
           <button
             type="button"
             onClick={onAbrirPersonalizado}

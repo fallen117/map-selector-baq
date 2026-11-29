@@ -53,3 +53,45 @@ export async function crearCategoriaPersonalizada(
 
   return data as CategoriaFila
 }
+
+/**
+ * Elimina un POI (categoría) y todos los puntos de interés registrados bajo
+ * esa categoría. Primero se borran los puntos para respetar la FK y las
+ * relaciones de disponibilidad se van con ellos por ON DELETE CASCADE.
+ */
+export async function eliminarCategoriaConPuntos(nombre: string): Promise<void> {
+  const tablaCategorias = supabase.schema(DB_SCHEMA).from('categorias')
+
+  const { data: categoria, error: errorBusqueda } = await tablaCategorias
+    .select('id')
+    .eq('nombre', nombre)
+    .maybeSingle()
+
+  if (errorBusqueda) {
+    throw new Error(`No se pudo resolver el POI: ${errorBusqueda.message}`)
+  }
+
+  if (!categoria) {
+    throw new Error('Ese POI ya no existe.')
+  }
+
+  const { error: errorPuntos } = await supabase
+    .schema(DB_SCHEMA)
+    .from('puntos_interes')
+    .delete()
+    .eq('categoria_id', categoria.id)
+
+  if (errorPuntos) {
+    throw new Error(
+      `No se pudieron eliminar los puntos del POI: ${errorPuntos.message}`,
+    )
+  }
+
+  const { error: errorCategoria } = await tablaCategorias
+    .delete()
+    .eq('id', categoria.id)
+
+  if (errorCategoria) {
+    throw new Error(`No se pudo eliminar el POI: ${errorCategoria.message}`)
+  }
+}

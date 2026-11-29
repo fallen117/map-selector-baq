@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { registrarCategoriasPersonalizadas } from '../config/categorias'
+import { registrarCategorias } from '../config/categorias'
 import {
   crearCategoriaPersonalizada,
+  eliminarCategoriaConPuntos,
   obtenerCategorias,
   type CategoriaFila,
   type DatosCategoriaPersonalizada,
@@ -13,7 +14,7 @@ export function useCategorias() {
 
   const sincronizar = useCallback((filas: CategoriaFila[]) => {
     referencia.current = filas
-    registrarCategoriasPersonalizadas(filas)
+    registrarCategorias(filas)
     setCategorias(filas)
   }, [])
 
@@ -25,7 +26,7 @@ export function useCategorias() {
         if (activo) sincronizar(filas)
       })
       .catch(() => {
-        // Si falla la carga, el catálogo predefinido sigue funcionando.
+        // Si falla la carga, el catálogo de respaldo sigue funcionando.
       })
 
     return () => {
@@ -42,5 +43,13 @@ export function useCategorias() {
     [sincronizar],
   )
 
-  return { categorias, crear }
+  const eliminar = useCallback(
+    async (nombre: string) => {
+      await eliminarCategoriaConPuntos(nombre)
+      sincronizar(referencia.current.filter((fila) => fila.nombre !== nombre))
+    },
+    [sincronizar],
+  )
+
+  return { categorias, crear, eliminar }
 }

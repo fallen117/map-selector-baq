@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { PanelLateral } from './components/layout/PanelLateral'
 import { MapaPrincipal } from './components/mapa/MapaPrincipal'
+import { ModalConfirmarEliminacion } from './components/sidebar/ModalConfirmarEliminacion'
 import { todasLasCategorias } from './config/categorias'
 import { useCategorias } from './hooks/useCategorias'
 import { useMapa } from './hooks/useMapa'
@@ -20,6 +21,10 @@ function App() {
   const categoriasDatos = useCategorias()
   const [puntoEnEdicion, setPuntoEnEdicion] = useState<PuntoInteres | null>(null)
   const [modalPersonalizado, setModalPersonalizado] = useState(false)
+  const [confirmandoEliminacion, setConfirmandoEliminacion] = useState(false)
+  const [categoriaAEliminar, setCategoriaAEliminar] = useState<string | null>(null)
+  const [eliminandoCategoria, setEliminandoCategoria] = useState(false)
+  const [errorEliminacion, setErrorEliminacion] = useState<string | null>(null)
 
   const categorias = useMemo(
     () => todasLasCategorias(),
@@ -46,6 +51,39 @@ function App() {
 
   async function manejarCrearCategoria(datos: DatosCategoriaPersonalizada) {
     await categoriasDatos.crear(datos)
+  }
+
+  async function manejarEliminarCategoria() {
+    const nombre = categoriaAEliminar
+    if (!nombre || eliminandoCategoria) return
+
+    const idsAfectados = new Set(
+      datos.puntos
+        .filter((punto) => punto.categoria?.nombre === nombre)
+        .map((punto) => punto.id),
+    )
+
+    setEliminandoCategoria(true)
+    setErrorEliminacion(null)
+    try {
+      await categoriasDatos.eliminar(nombre)
+      datos.setCategoriaActiva(null)
+      await datos.recargar()
+      if (puntoEnEdicion && idsAfectados.has(puntoEnEdicion.id)) {
+        setPuntoEnEdicion(null)
+      }
+      if (mapa.puntoResaltado && idsAfectados.has(mapa.puntoResaltado)) {
+        mapa.resaltarPunto(null)
+      }
+      setConfirmandoEliminacion(false)
+      setCategoriaAEliminar(null)
+    } catch (err) {
+      setErrorEliminacion(
+        err instanceof Error ? err.message : 'No se pudo eliminar el POI.',
+      )
+    } finally {
+      setEliminandoCategoria(false)
+    }
   }
 
   function manejarSeleccionar(punto: PuntoInteres) {
@@ -92,6 +130,11 @@ function App() {
         onCancelarEdicion={() => setPuntoEnEdicion(null)}
         onGuardar={manejarGuardar}
         onAbrirPersonalizado={() => setModalPersonalizado(true)}
+        onPedirEliminacionCategoria={() => {
+          setErrorEliminacion(null)
+          setCategoriaAEliminar(datos.categoriaActiva)
+          setConfirmandoEliminacion(true)
+        }}
         onSeleccionar={manejarSeleccionar}
         onEditar={manejarEditar}
         onEliminar={manejarEliminar}
@@ -118,6 +161,22 @@ function App() {
             />
           </Suspense>
         )}
+
+        <ModalConfirmarEliminacion
+          abierto={confirmandoEliminacion}
+          categoria={categoriaAEliminar ?? ''}
+          cantidadPuntos={datos.puntos.filter(
+            (punto) => punto.categoria?.nombre === categoriaAEliminar,
+          ).length}
+          eliminando={eliminandoCategoria}
+          error={errorEliminacion}
+          onCancelar={() => {
+            setConfirmandoEliminacion(false)
+            setCategoriaAEliminar(null)
+            setErrorEliminacion(null)
+          }}
+          onConfirmar={() => void manejarEliminarCategoria()}
+        />
       </main>
     </div>
   )
