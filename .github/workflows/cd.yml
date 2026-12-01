@@ -1,0 +1,135 @@
+name: CD (Vercel)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  quality:
+    name: Verify Before Deploy
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit tests
+        run: npm test
+
+  deploy:
+    name: Deploy to Vercel
+    needs: quality
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      TARGET_ENV: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Vercel credentials
+        run: |
+          missing=0
+          for var in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Falta el secreto '$var' en GitHub (Settings -> Secrets and variables -> Actions)."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel environment configuration
+        run: vercel pull --yes --environment="${{ env.TARGET_ENV }}" --token="${{ env.VERCEL_TOKEN }}"
+
+      - name: Validate Supabase build environment variables
+        env:
+          GH_VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          GH_VITE_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          ENV_FILE=".vercel/.env.${{ env.TARGET_ENV }}.local"
+          HAS_URL=0
+          HAS_KEY=0
+
+          if [ -n "${GH_VITE_SUPABASE_URL:-}" ]; then
+            echo "VITE_SUPABASE_URL=$GH_VITE_SUPABASE_URL" >> "$GITHUB_ENV"
+            HAS_URL=1
+          elif [ -f "$ENV_FILE" ] && grep -q '^VITE_SUPABASE_URL=' "$ENV_FILE"; then
+            HAS_URL=1
+          fi
+
+          if [ -n "${GH_VITE_SUPABASE_KEY:-}" ]; then
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$GH_VITE_SUPABASE_KEY" >> "$GITHUB_ENV"
+            HAS_KEY=1
+          elif [ -f "$ENV_FILE" ] && grep -q '^VITE_SUPABASE_PUBLISHABLE_KEY=' "$ENV_FILE"; then
+            HAS_KEY=1
+          fi
+
+          if [ "$HAS_URL" -eq 0 ] || [ "$HAS_KEY" -eq 0 ]; then
+            echo "::error::Faltan VITE_SUPABASE_URL y/o VITE_SUPABASE_PUBLISHABLE_KEY (en GitHub Secrets/Variables o en las variables de entorno de Vercel)."
+            exit 1
+          fi
+
+      - name: Build project artifacts for Vercel
+        run: |
+          if [ "${{ env.TARGET_ENV }}" = "production" ]; then
+            vercel build --prod --token="${{ env.VERCEL_TOKEN }}"
+          else
+            vercel build --token="${{ env.VERCEL_TOKEN }}"
+          fi
+
+      - name: Deploy prebuilt artifacts to Vercel
+        id: deploy
+        run: |
+          if [ "${{ env.TARGET_ENV }}" = "production" ]; then
+            URL=$(vercel deploy --prebuilt --prod --token="${{ env.VERCEL_TOKEN }}" | tail -n 1 | tr -d '\r')
+          else
+            URL=$(vercel deploy --prebuilt --token="${{ env.VERCEL_TOKEN }}" | tail -n 1 | tr -d '\r')
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "### Despliegue en Vercel (${{ env.TARGET_ENV }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL: $URL" >> "$GITHUB_STEP_SUMMARY"
