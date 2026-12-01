@@ -41,6 +41,10 @@ Aplicación web para explorar, consultar y registrar puntos de interés en el ma
 - PostgreSQL con extensión PostGIS
 - Esquema `map_selector`: `categorias` (catálogo de iconos) y `puntos_interes` (georreferenciados, con FK a `categorias`)
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1133915afee6fc4e54ad2403e73d600b94f61a06
 # Automatización CI/CD y Seguridad (`GitHub Actions`)
 
 Este directorio contiene los workflows de automatización del repositorio `map-selector-baq`.
@@ -52,4 +56,11 @@ Este directorio contiene los workflows de automatización del repositorio `map-s
 | `.github/workflows/ci.yml` | TypeScript (`tsc --noEmit`), pruebas unitarias (`vitest run`) y verificación de build (`vite build`) con subida temporal de `dist/`. | `push` a `main`, `pull_request` a `main`, manual |
 | `.github/workflows/cd.yml` | Despliegue en **Vercel** (`production` en `main`, `preview` en PRs del mismo repo) tras pasar `typecheck` + `test`. | `push` a `main`, `pull_request` a `main`, manual |
 | `.github/workflows/security.yml` | Auditoría `npm audit --audit-level=high` y análisis estático **CodeQL** (`javascript-typescript`). | `push`, `pull_request`, lunes 08:00 UTC, manual |
+<<<<<<< HEAD
 | `.github/dependabot.yml` | PRs semanales agrupados para actualizar dependencias `npm` y acciones de GitHub. | Lunes 08:00 (`America/Bogota`) |
+=======
+| `.github/dependabot.yml` | PRs semanales agrupados para actualizar dependencias `npm` y acciones de GitHub. | Lunes 08:00 (`America/Bogota`) |
+
+---
+
+>>>>>>> 1133915afee6fc4e54ad2403e73d600b94f61a06
