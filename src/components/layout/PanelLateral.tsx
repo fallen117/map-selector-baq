@@ -3,7 +3,6 @@ import {
   Crosshair,
   Plus,
   RefreshCw,
-  Sparkles,
   Trash2,
   TriangleAlert,
 } from 'lucide-react'
