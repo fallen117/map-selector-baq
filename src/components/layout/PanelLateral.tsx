@@ -156,7 +156,7 @@ export function PanelLateral({
           >
             <Plus size={14} />
             Crear POI personalizado
-            <Sparkles size={12} className="text-teal" />
+            
           </button>
         </div>
       </div>
