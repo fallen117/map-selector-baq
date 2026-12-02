@@ -11,7 +11,6 @@ import {
   Layers3,
   LoaderCircle,
   LockKeyhole,
-  ShieldCheck,
   UserRound,
 } from 'lucide-react'
 import { RUTAS_IMAGENES } from '../../config/imagenes'
@@ -151,7 +150,7 @@ export function PantallaAcceso({
       <main className="relative z-10 grid w-full max-w-5xl items-stretch gap-5 lg:grid-cols-[1.05fr_0.95fr]">
         <section className="hidden min-h-[560px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.025] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md lg:flex">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3  mb-[50px]">
               <span className="flex h-14 items-center overflow-hidden rounded-xl bg-zinc-200 px-2 shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
                 <img
                   src={RUTAS_IMAGENES.logoAplicacion}
@@ -161,24 +160,20 @@ export function PantallaAcceso({
               </span>
               <div>
                 <p className="font-display text-xl font-bold leading-none tracking-tight">
-                  {CIUDAD.nombre}
+                  Map Selector - Barranquilla
                 </p>
-                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
+                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60 ">
                   {CIUDAD.subtitulo}
                 </p>
               </div>
             </div>
 
-            <p className="mt-12 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-data text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65">
-              <ShieldCheck size={13} className="text-white/45" />
-              Mapa privado por cuenta
-            </p>
+
             <h1 className="mt-5 max-w-md font-display text-4xl font-bold leading-[1.05] tracking-tight">
-              Tu mapa, tus puntos,
-              <span className="block text-white/40">tu propia capa.</span>
+              Mapa gráfico, puntos interactivos <span className="block text-white/40">a tu gusto.</span>
             </h1>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/50">
-              Crea una cuenta para registrar puntos, organizar tus POI y
+              Crea una cuenta para registrar puntos, organizar tus Puntos de Interes (POI) y
               mantener cada cambio separado del resto de usuarios.
             </p>
           </div>
@@ -186,26 +181,33 @@ export function PantallaAcceso({
           <ul className="mt-10 space-y-3 text-sm text-white/60">
             <li className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black/25 p-3.5">
               <Layers3 size={17} className="mt-0.5 shrink-0 text-white/70" />
-              <span>Cada cuenta empieza con el mapa vacío y sus propias categorías.</span>
+              <span>Asigna y gestiona tus propios puntos interactivos en el mapa.</span>
             </li>
             <li className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black/25 p-3.5">
               <LockKeyhole size={17} className="mt-0.5 shrink-0 text-white/45" />
-              <span>Lo que crees o elimines no modifica los datos de otra cuenta.</span>
+              <span>Tus POI son privados y almacenados en tu propia cuenta.</span>
             </li>
             <li className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black/25 p-3.5">
               <KeyRound size={17} className="mt-0.5 shrink-0 text-white/35" />
-              <span>Acceso con usuario y contraseña. Sin correo ni redes sociales.</span>
+              <span>Acceso con usuario y contraseña.</span>
             </li>
           </ul>
         </section>
 
-        <section className="relative overflow-hidden rounded-[28px] border border-white/10 bg-linear-to-b from-white/[0.055] to-white/[0.015] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:p-7">
+        <section
+          data-modo={modo}
+          className="tarjeta-acceso relative overflow-hidden rounded-[28px] border p-5 backdrop-blur-2xl sm:p-7"
+        >
           <div
-            className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-white/[0.045] blur-3xl"
+            className="acc-fondo-claro pointer-events-none absolute inset-0"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-white/[0.025] blur-3xl"
+            className="acc-brillo acc-tema pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="acc-brillo acc-tema pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full opacity-60 blur-3xl"
             aria-hidden="true"
           />
 
@@ -219,24 +221,22 @@ export function PantallaAcceso({
                 />
               </span>
               <div>
-                <p className="font-display text-lg font-bold leading-none">
+                <p className="acc-texto acc-tema font-display text-lg font-bold leading-none">
                   {CIUDAD.nombre}
                 </p>
-                <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">
+                <p className="acc-subtitulo acc-tema mt-1 text-[9px] font-semibold uppercase tracking-[0.16em]">
                   {CIUDAD.subtitulo}
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-black/40 p-1 lg:mt-0">
+            <div className="acc-pestanas acc-tema mt-6 grid grid-cols-2 gap-1 rounded-2xl border p-1 lg:mt-0">
               <button
                 type="button"
                 onClick={() => cambiarModo('acceso')}
                 aria-pressed={modo === 'acceso'}
-                className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                  modo === 'acceso'
-                    ? 'bg-zinc-100 text-ink shadow-sm'
-                    : 'text-white/45 hover:bg-white/[0.06] hover:text-white/80'
+                className={`acc-tema rounded-xl px-3 py-2.5 text-xs font-semibold ${
+                  modo === 'acceso' ? 'acc-pestana-activa' : 'acc-pestana'
                 }`}
               >
                 Iniciar sesión
@@ -245,10 +245,8 @@ export function PantallaAcceso({
                 type="button"
                 onClick={() => cambiarModo('registro')}
                 aria-pressed={modo === 'registro'}
-                className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                  modo === 'registro'
-                    ? 'bg-zinc-100 text-ink shadow-sm'
-                    : 'text-white/45 hover:bg-white/[0.06] hover:text-white/80'
+                className={`acc-tema rounded-xl px-3 py-2.5 text-xs font-semibold ${
+                  modo === 'registro' ? 'acc-pestana-activa' : 'acc-pestana'
                 }`}
               >
                 Crear cuenta
@@ -256,13 +254,13 @@ export function PantallaAcceso({
             </div>
 
             <div className="mt-6">
-              <p className="font-data text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
+              <p className="acc-eyebrow acc-tema font-data text-[10px] font-semibold uppercase tracking-[0.18em]">
                 {modo === 'acceso' ? 'Bienvenido de vuelta' : 'Nueva cuenta'}
               </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">
+              <h2 className="acc-texto acc-tema mt-2 font-display text-2xl font-bold tracking-tight">
                 {modo === 'acceso' ? 'Entra a tu mapa' : 'Crea tu espacio privado'}
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-white/45">
+              <p className="acc-parrafo acc-tema mt-2 text-xs leading-relaxed">
                 {modo === 'acceso'
                   ? 'Usa el usuario y la contraseña con los que registraste tu cuenta.'
                   : 'Al registrarte empiezas con el mapa vacío y tus categorías base.'}
@@ -273,14 +271,14 @@ export function PantallaAcceso({
               <div>
                 <label
                   htmlFor="usuario-cuenta"
-                  className="text-xs font-semibold text-white/75"
+                  className="acc-tenue acc-tema text-xs font-semibold"
                 >
                   Usuario
                 </label>
                 <div className="relative mt-1.5">
                   <UserRound
                     size={16}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
+                    className="acc-icono acc-tema pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
                   />
                   <input
                     id="usuario-cuenta"
@@ -294,29 +292,25 @@ export function PantallaAcceso({
                     placeholder="ej. maria.gomez"
                     aria-invalid={Boolean(errorUsuario)}
                     disabled={enviando}
-                    className={`w-full rounded-xl border bg-black/45 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/25 focus:outline-none disabled:opacity-60 ${
-                      errorUsuario
-                        ? 'border-red-400/70 focus:border-red-400 focus:ring-2 focus:ring-red-400/15'
-                        : 'border-white/10 focus:border-white/35 focus:ring-2 focus:ring-white/10'
-                    }`}
+                    className="acc-campo acc-tema w-full rounded-xl border py-2.5 pl-9 pr-3 text-sm focus:outline-none disabled:opacity-60"
                   />
                 </div>
                 {errorUsuario && (
-                  <p className="mt-1 text-[11px] text-red-300">{errorUsuario}</p>
+                  <p className="acc-error-texto acc-tema mt-1 text-[11px]">{errorUsuario}</p>
                 )}
               </div>
 
               <div>
                 <label
                   htmlFor="clave-cuenta"
-                  className="text-xs font-semibold text-white/75"
+                  className="acc-tenue acc-tema text-xs font-semibold"
                 >
                   Contraseña
                 </label>
                 <div className="relative mt-1.5">
                   <LockKeyhole
                     size={16}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
+                    className="acc-icono acc-tema pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
                   />
                   <input
                     id="clave-cuenta"
@@ -330,11 +324,7 @@ export function PantallaAcceso({
                     placeholder="Mínimo 6 caracteres"
                     aria-invalid={Boolean(errorClave)}
                     disabled={enviando}
-                    className={`w-full rounded-xl border bg-black/45 py-2.5 pl-9 pr-11 text-sm text-white placeholder:text-white/25 focus:outline-none disabled:opacity-60 ${
-                      errorClave
-                        ? 'border-red-400/70 focus:border-red-400 focus:ring-2 focus:ring-red-400/15'
-                        : 'border-white/10 focus:border-white/35 focus:ring-2 focus:ring-white/10'
-                    }`}
+                    className="acc-campo acc-tema w-full rounded-xl border py-2.5 pl-9 pr-11 text-sm focus:outline-none disabled:opacity-60"
                   />
                   <button
                     type="button"
@@ -342,13 +332,13 @@ export function PantallaAcceso({
                     aria-label={
                       verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'
                     }
-                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-white/40 transition hover:bg-white/[0.08] hover:text-white/80"
+                    className="acc-icono-boton acc-tema absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg"
                   >
                     {verClave ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
                 </div>
                 {errorClave && (
-                  <p className="mt-1 text-[11px] text-red-300">{errorClave}</p>
+                  <p className="acc-error-texto acc-tema mt-1 text-[11px]">{errorClave}</p>
                 )}
               </div>
 
@@ -356,14 +346,14 @@ export function PantallaAcceso({
                 <div>
                   <label
                     htmlFor="confirmacion-cuenta"
-                    className="text-xs font-semibold text-white/75"
+                    className="acc-tenue acc-tema text-xs font-semibold"
                   >
                     Confirmar contraseña
                   </label>
                   <div className="relative mt-1.5">
                     <LockKeyhole
                       size={16}
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
+                      className="acc-icono acc-tema pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
                     />
                     <input
                       id="confirmacion-cuenta"
@@ -375,15 +365,11 @@ export function PantallaAcceso({
                       placeholder="Repite la contraseña"
                       aria-invalid={Boolean(errorConfirmacion)}
                       disabled={enviando}
-                      className={`w-full rounded-xl border bg-black/45 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/25 focus:outline-none disabled:opacity-60 ${
-                        errorConfirmacion
-                          ? 'border-red-400/70 focus:border-red-400 focus:ring-2 focus:ring-red-400/15'
-                          : 'border-white/10 focus:border-white/35 focus:ring-2 focus:ring-white/10'
-                      }`}
+                      className="acc-campo acc-tema w-full rounded-xl border py-2.5 pl-9 pr-3 text-sm focus:outline-none disabled:opacity-60"
                     />
                   </div>
                   {errorConfirmacion && (
-                    <p className="mt-1 text-[11px] text-red-300">
+                    <p className="acc-error-texto acc-tema mt-1 text-[11px]">
                       {errorConfirmacion}
                     </p>
                   )}
@@ -393,7 +379,7 @@ export function PantallaAcceso({
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-red-300/30 bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-200"
+                  className="acc-error acc-tema rounded-xl border px-3 py-2 text-xs leading-relaxed"
                 >
                   {error}
                 </p>
@@ -402,7 +388,7 @@ export function PantallaAcceso({
               {mensaje && (
                 <p
                   role="status"
-                  className="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs leading-relaxed text-white/65"
+                  className="acc-aviso acc-tema rounded-xl border px-3 py-2 text-xs leading-relaxed"
                 >
                   {mensaje}
                 </p>
@@ -411,7 +397,7 @@ export function PantallaAcceso({
               <button
                 type="submit"
                 disabled={enviando}
-                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-4 py-3 text-sm font-semibold text-ink shadow-[0_14px_40px_rgba(255,255,255,0.08)] transition hover:bg-white active:bg-zinc-200 disabled:opacity-60"
+                className="acc-cta acc-tema group flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-60"
               >
                 {enviando ? (
                   <LoaderCircle size={17} className="animate-spin" />
@@ -431,7 +417,7 @@ export function PantallaAcceso({
               </button>
             </form>
 
-            <p className="mt-4 text-center text-[11px] leading-relaxed text-white/35">
+            <p className="acc-suave acc-tema mt-4 text-center text-[11px] leading-relaxed">
               Tu sesión se guarda de forma segura en este dispositivo. Las
               contraseñas nunca se almacenan en el mapa.
             </p>

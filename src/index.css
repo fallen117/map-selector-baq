@@ -42,6 +42,250 @@ body {
   outline-color: #d4d4d8;
 }
 
+/* Tarjeta del formulario: vidrio oscuro en acceso y superficie clara en registro. */
+.tarjeta-acceso {
+  --acc-borde: rgba(255, 255, 255, 0.1);
+  --acc-texto: #ffffff;
+  --acc-etiqueta: rgba(255, 255, 255, 0.75);
+  --acc-parrafo: rgba(255, 255, 255, 0.45);
+  --acc-eyebrow: rgba(255, 255, 255, 0.4);
+  --acc-subtitulo: rgba(255, 255, 255, 0.55);
+  --acc-pie: rgba(255, 255, 255, 0.35);
+  --acc-campo: rgba(0, 0, 0, 0.45);
+  --acc-campo-borde: rgba(255, 255, 255, 0.1);
+  --acc-campo-texto: #ffffff;
+  --acc-campo-placeholder: rgba(255, 255, 255, 0.25);
+  --acc-campo-foco: rgba(255, 255, 255, 0.35);
+  --acc-campo-anillo: rgba(255, 255, 255, 0.1);
+  --acc-icono: rgba(255, 255, 255, 0.4);
+  --acc-icono-hover-fondo: rgba(255, 255, 255, 0.08);
+  --acc-icono-hover-texto: rgba(255, 255, 255, 0.8);
+  --acc-pestana-fondo: rgba(0, 0, 0, 0.4);
+  --acc-pestana-texto: rgba(255, 255, 255, 0.45);
+  --acc-pestana-hover: rgba(255, 255, 255, 0.06);
+  --acc-pestana-hover-texto: rgba(255, 255, 255, 0.8);
+  --acc-pestana-activa-fondo: #f4f4f5;
+  --acc-pestana-activa-texto: #060606;
+  --acc-cta-fondo: #f4f4f5;
+  --acc-cta-texto: #060606;
+  --acc-cta-hover: #ffffff;
+  --acc-cta-activo: #e4e4e7;
+  --acc-cta-sombra: 0 14px 40px rgba(255, 255, 255, 0.08);
+  --acc-aviso-fondo: rgba(255, 255, 255, 0.06);
+  --acc-aviso-borde: rgba(255, 255, 255, 0.15);
+  --acc-aviso-texto: rgba(255, 255, 255, 0.65);
+  --acc-error-texto: #fca5a5;
+  --acc-error-caja-texto: #fecaca;
+  --acc-error-fondo: rgba(239, 68, 68, 0.1);
+  --acc-error-borde: rgba(248, 113, 113, 0.3);
+  --acc-error-borde-fuerte: rgba(248, 113, 113, 0.7);
+  --acc-error-anillo: rgba(248, 113, 113, 0.15);
+  --acc-brillo: rgba(255, 255, 255, 0.045);
+  --acc-sombra: 0 28px 90px rgba(0, 0, 0, 0.6);
+
+  color: var(--acc-texto);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.055),
+    rgba(255, 255, 255, 0.015)
+  );
+  border-color: var(--acc-borde);
+  box-shadow: var(--acc-sombra);
+  transition:
+    color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Capa clara que se funde sobre el vidrio oscuro al cambiar a registro. */
+.acc-fondo-claro {
+  background-image: linear-gradient(to bottom, #ffffff, #f2f2f3);
+  opacity: 0;
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tarjeta-acceso[data-modo='registro'] .acc-fondo-claro {
+  opacity: 1;
+}
+
+.tarjeta-acceso[data-modo='registro'] {
+  --acc-borde: rgba(0, 0, 0, 0.08);
+  --acc-texto: #18181b;
+  --acc-etiqueta: rgba(24, 24, 27, 0.78);
+  --acc-parrafo: rgba(24, 24, 27, 0.64);
+  --acc-eyebrow: rgba(24, 24, 27, 0.5);
+  --acc-subtitulo: rgba(24, 24, 27, 0.58);
+  --acc-pie: rgba(24, 24, 27, 0.45);
+  --acc-campo: #ffffff;
+  --acc-campo-borde: rgba(0, 0, 0, 0.14);
+  --acc-campo-texto: #18181b;
+  --acc-campo-placeholder: rgba(24, 24, 27, 0.38);
+  --acc-campo-foco: rgba(24, 24, 27, 0.55);
+  --acc-campo-anillo: rgba(24, 24, 27, 0.1);
+  --acc-icono: rgba(24, 24, 27, 0.45);
+  --acc-icono-hover-fondo: rgba(24, 24, 27, 0.07);
+  --acc-icono-hover-texto: #18181b;
+  --acc-pestana-fondo: rgba(0, 0, 0, 0.06);
+  --acc-pestana-texto: rgba(24, 24, 27, 0.55);
+  --acc-pestana-hover: rgba(0, 0, 0, 0.05);
+  --acc-pestana-hover-texto: #18181b;
+  --acc-pestana-activa-fondo: #18181b;
+  --acc-pestana-activa-texto: #ffffff;
+  --acc-cta-fondo: #18181b;
+  --acc-cta-texto: #ffffff;
+  --acc-cta-hover: #27272a;
+  --acc-cta-activo: #3f3f46;
+  --acc-cta-sombra: 0 14px 36px rgba(24, 24, 27, 0.22);
+  --acc-aviso-fondo: rgba(0, 0, 0, 0.045);
+  --acc-aviso-borde: rgba(0, 0, 0, 0.1);
+  --acc-aviso-texto: rgba(24, 24, 27, 0.7);
+  --acc-error-texto: #b91c1c;
+  --acc-error-caja-texto: #991b1b;
+  --acc-error-fondo: rgba(254, 226, 226, 0.7);
+  --acc-error-borde: rgba(220, 38, 38, 0.28);
+  --acc-error-borde-fuerte: rgba(220, 38, 38, 0.6);
+  --acc-error-anillo: rgba(220, 38, 38, 0.15);
+  --acc-brillo: rgba(0, 0, 0, 0.04);
+  --acc-sombra: 0 28px 80px rgba(15, 23, 42, 0.16);
+}
+
+.tarjeta-acceso[data-modo='registro'] :focus-visible {
+  outline-color: #18181b;
+}
+
+.tarjeta-acceso .acc-tema {
+  transition:
+    color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tarjeta-acceso .acc-texto {
+  color: var(--acc-texto);
+}
+
+.tarjeta-acceso .acc-etiqueta {
+  color: var(--acc-etiqueta);
+}
+
+.tarjeta-acceso .acc-parrafo {
+  color: var(--acc-parrafo);
+}
+
+.tarjeta-acceso .acc-eyebrow {
+  color: var(--acc-eyebrow);
+}
+
+.tarjeta-acceso .acc-subtitulo {
+  color: var(--acc-subtitulo);
+}
+
+.tarjeta-acceso .acc-pie {
+  color: var(--acc-pie);
+}
+
+.tarjeta-acceso .acc-icono {
+  color: var(--acc-icono);
+}
+
+.tarjeta-acceso .acc-brillo {
+  background-color: var(--acc-brillo);
+}
+
+.tarjeta-acceso .acc-pestanas {
+  background-color: var(--acc-pestana-fondo);
+  border-color: var(--acc-borde);
+}
+
+.tarjeta-acceso .acc-pestana {
+  color: var(--acc-pestana-texto);
+}
+
+.tarjeta-acceso .acc-pestana:hover {
+  background-color: var(--acc-pestana-hover);
+  color: var(--acc-pestana-hover-texto);
+}
+
+.tarjeta-acceso .acc-pestana-activa,
+.tarjeta-acceso .acc-pestana-activa:hover {
+  background-color: var(--acc-pestana-activa-fondo);
+  color: var(--acc-pestana-activa-texto);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta-acceso .acc-campo {
+  background-color: var(--acc-campo);
+  border-color: var(--acc-campo-borde);
+  color: var(--acc-campo-texto);
+}
+
+.tarjeta-acceso .acc-campo::placeholder {
+  color: var(--acc-campo-placeholder);
+}
+
+.tarjeta-acceso .acc-campo:focus {
+  border-color: var(--acc-campo-foco);
+  box-shadow: 0 0 0 3px var(--acc-campo-anillo);
+  outline: none;
+}
+
+.tarjeta-acceso .acc-campo[aria-invalid='true'] {
+  border-color: var(--acc-error-borde-fuerte);
+}
+
+.tarjeta-acceso .acc-campo[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--acc-error-anillo);
+}
+
+.tarjeta-acceso .acc-icono-boton {
+  color: var(--acc-icono);
+}
+
+.tarjeta-acceso .acc-icono-boton:hover {
+  background-color: var(--acc-icono-hover-fondo);
+  color: var(--acc-icono-hover-texto);
+}
+
+.tarjeta-acceso .acc-cta {
+  background-color: var(--acc-cta-fondo);
+  color: var(--acc-cta-texto);
+  box-shadow: var(--acc-cta-sombra);
+}
+
+.tarjeta-acceso .acc-cta:hover {
+  background-color: var(--acc-cta-hover);
+}
+
+.tarjeta-acceso .acc-cta:active {
+  background-color: var(--acc-cta-activo);
+}
+
+.tarjeta-acceso .acc-aviso {
+  background-color: var(--acc-aviso-fondo);
+  border-color: var(--acc-aviso-borde);
+  color: var(--acc-aviso-texto);
+}
+
+.tarjeta-acceso .acc-error {
+  background-color: var(--acc-error-fondo);
+  border-color: var(--acc-error-borde);
+  color: var(--acc-error-caja-texto);
+}
+
+.tarjeta-acceso .acc-error-texto {
+  color: var(--acc-error-texto);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-acceso,
+  .tarjeta-acceso .acc-tema,
+  .acc-fondo-claro {
+    transition-duration: 1ms;
+  }
+}
+
 /* Marcadores Leaflet */
 .pin-contenedor {
   background: transparent;
