@@ -116,6 +116,110 @@ describe('services/puntosService', () => {
     expect(rollbackEq).toHaveBeenCalledWith('id', 'punto-nuevo')
   })
 
+  it('crea el punto sin enviar usuario_id: la base asigna auth.uid()', async () => {
+    const categoriaSelectEq = vi.fn(() => ({
+      maybeSingle: vi.fn().mockResolvedValue({ data: { id: 10 }, error: null }),
+    }))
+
+    const puntoInsert = vi.fn((_fila: Record<string, unknown>) => ({
+      select: vi.fn(() => ({
+        single: vi.fn().mockResolvedValue({
+          data: { id: 'punto-1' },
+          error: null,
+        }),
+      })),
+    }))
+
+    const puntoSelectEq = vi.fn(() => ({
+      single: vi.fn().mockResolvedValue({
+        data: {
+          id: 'punto-1',
+          titulo: 'Tienda Norte',
+          latitud: 10.95,
+          longitud: -74.78,
+          categoria_id: 10,
+          creado_en: '2026-01-03T00:00:00Z',
+          categoria: {
+            id: 10,
+            nombre: 'Tienda',
+            icono_nombre: 'ShoppingBag',
+            color_hex: '#3F6FB5',
+          },
+          disponibilidades: [],
+        },
+        error: null,
+      }),
+    }))
+
+    const disponibilidadSelectEq = vi.fn(() => ({
+      maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+    }))
+
+    const disponibilidadInsert = vi.fn(() => ({
+      select: vi.fn(() => ({
+        single: vi.fn().mockResolvedValue({ data: { id: 2 }, error: null }),
+      })),
+    }))
+
+    const pivotDeleteEq = vi.fn().mockResolvedValue({ error: null })
+    const pivotInsert = vi.fn().mockResolvedValue({ error: null })
+
+    const from = vi.fn((tabla: string) => {
+      if (tabla === 'categorias') {
+        return { select: vi.fn(() => ({ eq: categoriaSelectEq })) }
+      }
+      if (tabla === 'puntos_interes') {
+        return {
+          insert: puntoInsert,
+          select: vi.fn(() => ({ eq: puntoSelectEq })),
+        }
+      }
+      if (tabla === 'disponibilidad') {
+        return {
+          select: vi.fn(() => ({ eq: disponibilidadSelectEq })),
+          insert: disponibilidadInsert,
+        }
+      }
+      if (tabla === 'puntos_interes_disponibilidad') {
+        return {
+          delete: vi.fn(() => ({ eq: pivotDeleteEq })),
+          insert: pivotInsert,
+        }
+      }
+      throw new Error(`Tabla inesperada: ${tabla}`)
+    })
+    schemaMock.mockReturnValue({ from })
+
+    const punto = await crearPunto({
+      titulo: 'Tienda Norte',
+      latitud: 10.95,
+      longitud: -74.78,
+      categoria: {
+        nombre: 'Tienda',
+        icono: 'ShoppingBag',
+        color: '#3F6FB5',
+        Icono: ShoppingBag,
+      },
+      disponibilidades: ['Baño'],
+    })
+
+    expect(punto.id).toBe('punto-1')
+    expect(puntoInsert).toHaveBeenCalledWith({
+      titulo: 'Tienda Norte',
+      latitud: 10.95,
+      longitud: -74.78,
+      categoria_id: 10,
+    })
+    expect(puntoInsert.mock.calls[0][0]).not.toHaveProperty('usuario_id')
+    expect(disponibilidadInsert).toHaveBeenCalledWith({
+      nombre: 'Baño',
+      icono_nombre: 'Bath',
+    })
+    expect(pivotInsert).toHaveBeenCalledWith([
+      { punto_id: 'punto-1', disponibilidad_id: 2 },
+    ])
+  })
+
   it('lanza error descriptivo si eliminarPunto falla', async () => {
     const eq = vi.fn().mockResolvedValue({ error: { message: 'Permiso denegado' } })
     const del = vi.fn(() => ({ eq }))

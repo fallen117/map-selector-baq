@@ -71,6 +71,11 @@ export function registrarCategorias(
     .filter((categoria) => Boolean(categoria.nombre))
 }
 
+/** Evita reutilizar el catálogo de una sesión anterior al cambiar de cuenta. */
+export function reiniciarCategorias() {
+  catalogoActivo = null
+}
+
 export function buscarCategoria(nombre: string | null | undefined) {
   if (!nombre) return null
   return (catalogoActivo ?? CATEGORIAS).find(

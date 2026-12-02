@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import {
   Crosshair,
+  LogOut,
   Plus,
   RefreshCw,
   Trash2,
   TriangleAlert,
+  UserRound,
 } from 'lucide-react'
 import LightPillar from '../LightPillar'
 import type { CategoriaCatalogo } from '../../config/categorias'
@@ -16,6 +18,8 @@ import { FormularioPunto } from '../sidebar/FormularioPunto'
 import { ListaPuntos } from '../sidebar/ListaPuntos'
 
 interface Props {
+  usuario: string
+  onCerrarSesion: () => void
   puntos: PuntoInteres[]
   categorias: CategoriaCatalogo[]
   cargando: boolean
@@ -40,6 +44,8 @@ interface Props {
 }
 
 export function PanelLateral({
+  usuario,
+  onCerrarSesion,
   puntos,
   categorias,
   cargando,
@@ -214,6 +220,26 @@ export function PanelLateral({
       </div>
 
       <footer className="border-t border-[#E6ECEE] px-6 py-4">
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-[#E6ECEE] bg-white px-3 py-2">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-teal/10 text-teal">
+            <UserRound size={15} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-data text-[9px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
+              Sesión activa
+            </p>
+            <p className="truncate text-xs font-semibold text-ink">{usuario}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onCerrarSesion}
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-soft transition hover:bg-red-50 hover:text-red-600 active:bg-onyx active:text-white"
+          >
+            <LogOut size={15} />
+          </button>
+        </div>
         <div className="flex gap-2.5 rounded-xl bg-mist p-3 text-[11px] leading-relaxed text-ink-soft">
           <Crosshair size={15} className="mt-0.5 shrink-0 text-teal" />
           <p>Haz clic en el mapa para colocar un marcador y agregar un punto.</p>

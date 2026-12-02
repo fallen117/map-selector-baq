@@ -37,6 +37,11 @@ body {
   outline-offset: 2px;
 }
 
+/* El acceso usa una paleta monocroma: el foco también debe ser neutro. */
+.pantalla-acceso :focus-visible {
+  outline-color: #d4d4d8;
+}
+
 /* Marcadores Leaflet */
 .pin-contenedor {
   background: transparent;

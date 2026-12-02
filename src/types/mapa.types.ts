@@ -5,6 +5,8 @@ export interface Categoria {
   nombre: string
   icono_nombre: string
   color_hex: string
+  /** La asigna la base de datos; el cliente nunca la envía. */
+  usuario_id?: string
 }
 
 export interface Disponibilidad {
@@ -20,6 +22,8 @@ export interface PuntoInteres {
   longitud: number
   categoria_id: number | null
   creado_en: string
+  /** La asigna la base de datos; el cliente nunca la envía. */
+  usuario_id?: string
   categoria: Categoria | null
   disponibilidades: Disponibilidad[]
 }

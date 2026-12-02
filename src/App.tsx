@@ -1,4 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
+import { LoaderCircle } from 'lucide-react'
+import { PantallaAcceso } from './components/auth/PantallaAcceso'
 import { PanelLateral } from './components/layout/PanelLateral'
 import { MapaPrincipal } from './components/mapa/MapaPrincipal'
 import { ModalConfirmarEliminacion } from './components/sidebar/ModalConfirmarEliminacion'
@@ -6,7 +8,9 @@ import { todasLasCategorias } from './config/categorias'
 import { useCategorias } from './hooks/useCategorias'
 import { useMapa } from './hooks/useMapa'
 import { usePuntos } from './hooks/usePuntos'
+import { useSesion } from './hooks/useSesion'
 import type { DatosCategoriaPersonalizada } from './services/categoriasService'
+import type { Cuenta } from './services/cuentasService'
 import type { Coordenadas, NuevoPunto, PuntoInteres } from './types/mapa.types'
 
 const ModalCategoriaPersonalizada = lazy(() =>
@@ -15,7 +19,12 @@ const ModalCategoriaPersonalizada = lazy(() =>
   })),
 )
 
-function App() {
+interface PropsAplicacion {
+  cuenta: Cuenta
+  onCerrarSesion: () => void
+}
+
+function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
   const datos = usePuntos()
   const mapa = useMapa()
   const categoriasDatos = useCategorias()
@@ -113,6 +122,8 @@ function App() {
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-white md:flex-row">
       <PanelLateral
+        usuario={cuenta.usuario}
+        onCerrarSesion={onCerrarSesion}
         puntos={datos.puntosFiltrados}
         categorias={categorias}
         cargando={datos.cargando}
@@ -179,6 +190,45 @@ function App() {
         />
       </main>
     </div>
+  )
+}
+
+function App() {
+  const sesion = useSesion()
+
+  if (sesion.cargando) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#050505] text-white">
+        <div className="flex flex-col items-center gap-3">
+          <LoaderCircle size={26} className="animate-spin text-white/60" />
+          <p className="font-data text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">
+            Restaurando sesión
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!sesion.cuenta) {
+    return (
+      <PantallaAcceso
+        onIniciarSesion={sesion.iniciarSesion}
+        onRegistrarCuenta={sesion.registrarCuenta}
+        errorInicial={sesion.error}
+      />
+    )
+  }
+
+  return (
+    <AplicacionMapa
+      key={sesion.cuenta.id}
+      cuenta={sesion.cuenta}
+      onCerrarSesion={() => {
+        void sesion.cerrarSesion().catch(() => {
+          // La sesión local se limpia incluso si falla la petición de salida.
+        })
+      }}
+    />
   )
 }
 

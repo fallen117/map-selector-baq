@@ -7,6 +7,7 @@ import {
   colorSeguro,
   PALETA_CATEGORIAS,
   registrarCategorias,
+  reiniciarCategorias,
   todasLasCategorias,
 } from './categorias'
 
@@ -45,5 +46,16 @@ describe('config/categorias', () => {
     expect(buscarCategoria('Farmacia')?.color).toBe('#2F8F6B')
     expect(buscarCategoria('Inexistente')).toBeNull()
     expect(buscarCategoria(null)).toBeNull()
+  })
+
+  it('vuelve al catálogo de respaldo al reiniciar la sesión', () => {
+    registrarCategorias([
+      { nombre: 'Farmacia', icono_nombre: 'ShoppingBag', color_hex: '#2F8F6B' },
+    ])
+    expect(todasLasCategorias()).not.toEqual(CATEGORIAS)
+
+    reiniciarCategorias()
+
+    expect(todasLasCategorias()).toEqual(CATEGORIAS)
   })
 })

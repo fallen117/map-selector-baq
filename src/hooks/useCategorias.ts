@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { registrarCategorias } from '../config/categorias'
+import { registrarCategorias, reiniciarCategorias } from '../config/categorias'
 import {
   crearCategoriaPersonalizada,
   eliminarCategoriaConPuntos,
@@ -31,6 +31,9 @@ export function useCategorias() {
 
     return () => {
       activo = false
+      // El catálogo es global en memoria: al salir de la cuenta no debe
+      // filtrarse el catálogo de otra sesión en el siguiente inicio.
+      reiniciarCategorias()
     }
   }, [sincronizar])
 

@@ -37,6 +37,35 @@ describe('services/categoriasService', () => {
     expect(resultado).toEqual(filas)
   })
 
+  it('crea la categoría sin enviar usuario_id: la base asigna auth.uid()', async () => {
+    const fila = {
+      id: 3,
+      nombre: 'Tienda',
+      icono_nombre: 'ShoppingBag',
+      color_hex: '#3F6FB5',
+    }
+    const single = vi.fn().mockResolvedValue({ data: fila, error: null })
+    const select = vi.fn(() => ({ single }))
+    const insert = vi.fn((_fila: Record<string, unknown>) => ({ select }))
+    const from = vi.fn(() => ({ insert }))
+    schemaMock.mockReturnValue({ from })
+
+    await expect(
+      crearCategoriaPersonalizada({
+        nombre: '  Tienda  ',
+        icono: 'ShoppingBag',
+        color: '#3F6FB5',
+      }),
+    ).resolves.toEqual(fila)
+
+    expect(insert).toHaveBeenCalledWith({
+      nombre: 'Tienda',
+      icono_nombre: 'ShoppingBag',
+      color_hex: '#3F6FB5',
+    })
+    expect(insert.mock.calls[0][0]).not.toHaveProperty('usuario_id')
+  })
+
   it('traduce error 23505 a mensaje legible al crear categoría duplicada', async () => {
     const single = vi.fn().mockResolvedValue({
       data: null,

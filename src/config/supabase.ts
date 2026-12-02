@@ -9,7 +9,14 @@ if (!url || !publishableKey) {
   )
 }
 
-export const supabase = createClient(url, publishableKey)
+export const supabase = createClient(url, publishableKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    // La app usa usuario+contraseña, no enlaces mágicos ni OAuth.
+    detectSessionInUrl: false,
+  },
+})
 
 /** Único esquema de datos de la aplicación. */
 export const DB_SCHEMA = 'map_selector'
