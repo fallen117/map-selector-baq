@@ -41,6 +41,7 @@ interface Props {
   onSeleccionar: (punto: PuntoInteres) => void
   onEditar: (punto: PuntoInteres) => void
   onEliminar: (id: string) => Promise<boolean>
+  className?: string
 }
 
 export function PanelLateral({
@@ -67,11 +68,12 @@ export function PanelLateral({
   onSeleccionar,
   onEditar,
   onEliminar,
+  className,
 }: Props) {
   const [logoCristal, setLogoCristal] = useState(false)
 
   return (
-    <aside className="z-20 flex h-[45vh] w-full shrink-0 flex-col border-b border-[#E6ECEE] bg-white md:h-full md:w-[30%] md:min-w-[320px] md:max-w-[460px] md:border-b-0 md:border-r">
+    <aside className={`z-20 min-h-0 w-full flex-1 shrink-0 flex-col border-b border-[#E6ECEE] bg-white md:flex md:h-full md:w-[30%] md:min-w-[320px] md:max-w-[460px] md:flex-none md:border-b-0 md:border-r ${className ?? 'flex'}`}>
       <header className="relative isolate min-h-[150px] overflow-hidden bg-[#050505] px-6 pb-6 pt-7 text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <LightPillar

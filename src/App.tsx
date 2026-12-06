@@ -37,6 +37,7 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
   const [categoriaAEliminar, setCategoriaAEliminar] = useState<string | null>(null)
   const [eliminandoCategoria, setEliminandoCategoria] = useState(false)
   const [errorEliminacion, setErrorEliminacion] = useState<string | null>(null)
+  const [vistaMovil, setVistaMovil] = useState<'panel' | 'mapa'>('mapa')
 
   useEffect(() => {
     if (!ubicacion.siguiendo || !ubicacion.ubicacion) return
@@ -114,11 +115,13 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
   function manejarSeleccionar(punto: PuntoInteres) {
     mapa.resaltarPunto(punto.id)
     mapa.volarA({ lat: punto.latitud, lng: punto.longitud })
+    setVistaMovil('mapa')
   }
 
   function manejarClicMapa(coordenadas: Coordenadas) {
     setPuntoEnEdicion(null)
     mapa.seleccionarCoordenadas(coordenadas)
+    setVistaMovil('panel')
   }
 
   function manejarIrAMiUbicacion() {
@@ -136,6 +139,7 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
   function manejarEditar(punto: PuntoInteres) {
     mapa.limpiarCoordenadas()
     setPuntoEnEdicion(punto)
+    setVistaMovil('panel')
   }
 
   async function manejarEliminar(id: string): Promise<boolean> {
@@ -148,7 +152,41 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-white md:flex-row">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-white md:h-screen md:flex-row">
+      <div className="z-20 shrink-0 border-b border-black/10 bg-white px-3 py-2 md:hidden">
+        <div className="grid grid-cols-2 gap-1 rounded-2xl border border-black/10 bg-zinc-100 p-1">
+          <button
+            type="button"
+            onClick={() => setVistaMovil('panel')}
+            aria-pressed={vistaMovil === 'panel'}
+            className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
+              vistaMovil === 'panel'
+                ? 'bg-ink text-white shadow-sm'
+                : 'text-ink/65 hover:bg-white'
+            }`}
+          >
+            Panel
+          </button>
+          <button
+            type="button"
+            onClick={() => setVistaMovil('mapa')}
+            aria-pressed={vistaMovil === 'mapa'}
+            className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
+              vistaMovil === 'mapa'
+                ? 'bg-ink text-white shadow-sm'
+                : 'text-ink/65 hover:bg-white'
+            }`}
+          >
+            Mapa
+          </button>
+        </div>
+        {mapa.coordenadasTemporales && vistaMovil === 'mapa' && (
+          <p className="mt-2 text-[11px] text-ink-soft">
+            Punto seleccionado. Completa los datos en el panel.
+          </p>
+        )}
+      </div>
+
       <PanelLateral
         usuario={cuenta.usuario}
         onCerrarSesion={onCerrarSesion}
@@ -177,9 +215,14 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
         onSeleccionar={manejarSeleccionar}
         onEditar={manejarEditar}
         onEliminar={manejarEliminar}
+        className={vistaMovil === 'panel' ? 'flex' : 'hidden md:flex'}
       />
 
-      <main className="relative min-h-0 flex-1">
+      <main
+        className={`relative min-h-0 flex-1 ${
+          vistaMovil === 'mapa' ? 'flex' : 'hidden md:flex'
+        }`}
+      >
         <MapaPrincipal
           puntos={datos.puntosFiltrados}
           coordenadasTemporales={mapa.coordenadasTemporales}
