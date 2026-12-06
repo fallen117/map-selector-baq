@@ -31,6 +31,13 @@ export function useMapa() {
     })
   }, [])
 
+  const panearA = useCallback((coordenadas: Coordenadas) => {
+    mapaRef.current?.panTo([coordenadas.lat, coordenadas.lng], {
+      animate: true,
+      duration: 0.6,
+    })
+  }, [])
+
   const resaltarPunto = useCallback((id: string | null) => {
     setPuntoResaltado(id)
   }, [])
@@ -43,6 +50,7 @@ export function useMapa() {
     limpiarCoordenadas,
     centrarVista,
     volarA,
+    panearA,
     resaltarPunto,
   }
 }

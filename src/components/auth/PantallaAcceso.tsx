@@ -254,9 +254,6 @@ export function PantallaAcceso({
             </div>
 
             <div className="mt-6">
-              <p className="acc-eyebrow acc-tema font-data text-[10px] font-semibold uppercase tracking-[0.18em]">
-                {modo === 'acceso' ? 'Bienvenido de vuelta' : 'Nueva cuenta'}
-              </p>
               <h2 className="acc-texto acc-tema mt-2 font-display text-2xl font-bold tracking-tight">
                 {modo === 'acceso' ? 'Entra a tu mapa' : 'Crea tu espacio privado'}
               </h2>
@@ -271,7 +268,7 @@ export function PantallaAcceso({
               <div>
                 <label
                   htmlFor="usuario-cuenta"
-                  className="acc-tenue acc-tema text-xs font-semibold"
+                  className="acc-etiqueta acc-tema text-xs font-semibold"
                 >
                   Usuario
                 </label>
@@ -303,7 +300,7 @@ export function PantallaAcceso({
               <div>
                 <label
                   htmlFor="clave-cuenta"
-                  className="acc-tenue acc-tema text-xs font-semibold"
+                  className="acc-etiqueta acc-tema text-xs font-semibold"
                 >
                   Contraseña
                 </label>
@@ -346,7 +343,7 @@ export function PantallaAcceso({
                 <div>
                   <label
                     htmlFor="confirmacion-cuenta"
-                    className="acc-tenue acc-tema text-xs font-semibold"
+                    className="acc-etiqueta acc-tema text-xs font-semibold"
                   >
                     Confirmar contraseña
                   </label>
@@ -417,7 +414,7 @@ export function PantallaAcceso({
               </button>
             </form>
 
-            <p className="acc-suave acc-tema mt-4 text-center text-[11px] leading-relaxed">
+            <p className="acc-pie acc-tema mt-4 text-center text-[11px] leading-relaxed">
               Tu sesión se guarda de forma segura en este dispositivo. Las
               contraseñas nunca se almacenan en el mapa.
             </p>

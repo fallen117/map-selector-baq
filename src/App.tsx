@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { PantallaAcceso } from './components/auth/PantallaAcceso'
 import { PanelLateral } from './components/layout/PanelLateral'
@@ -9,6 +9,7 @@ import { useCategorias } from './hooks/useCategorias'
 import { useMapa } from './hooks/useMapa'
 import { usePuntos } from './hooks/usePuntos'
 import { useSesion } from './hooks/useSesion'
+import { useUbicacion } from './hooks/useUbicacion'
 import type { DatosCategoriaPersonalizada } from './services/categoriasService'
 import type { Cuenta } from './services/cuentasService'
 import type { Coordenadas, NuevoPunto, PuntoInteres } from './types/mapa.types'
@@ -28,12 +29,27 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
   const datos = usePuntos()
   const mapa = useMapa()
   const categoriasDatos = useCategorias()
+  const ubicacion = useUbicacion()
+  const ultimoFocoUbicacion = useRef<string | null>(null)
   const [puntoEnEdicion, setPuntoEnEdicion] = useState<PuntoInteres | null>(null)
   const [modalPersonalizado, setModalPersonalizado] = useState(false)
   const [confirmandoEliminacion, setConfirmandoEliminacion] = useState(false)
   const [categoriaAEliminar, setCategoriaAEliminar] = useState<string | null>(null)
   const [eliminandoCategoria, setEliminandoCategoria] = useState(false)
   const [errorEliminacion, setErrorEliminacion] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!ubicacion.siguiendo || !ubicacion.ubicacion) return
+    const clave = `${ubicacion.ubicacion.lat.toFixed(5)}:${ubicacion.ubicacion.lng.toFixed(5)}`
+    if (ultimoFocoUbicacion.current === clave) return
+    const primeraVez = ultimoFocoUbicacion.current === null
+    ultimoFocoUbicacion.current = clave
+    if (primeraVez) {
+      mapa.volarA(ubicacion.ubicacion, 17)
+    } else {
+      mapa.panearA(ubicacion.ubicacion)
+    }
+  }, [ubicacion.siguiendo, ubicacion.ubicacion, mapa.volarA, mapa.panearA])
 
   const categorias = useMemo(
     () => todasLasCategorias(),
@@ -105,6 +121,18 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
     mapa.seleccionarCoordenadas(coordenadas)
   }
 
+  function manejarIrAMiUbicacion() {
+    if (ubicacion.siguiendo) {
+      ubicacion.detener()
+      return
+    }
+    ultimoFocoUbicacion.current = null
+    if (ubicacion.ubicacion) {
+      mapa.volarA(ubicacion.ubicacion, 17)
+    }
+    ubicacion.iniciar()
+  }
+
   function manejarEditar(punto: PuntoInteres) {
     mapa.limpiarCoordenadas()
     setPuntoEnEdicion(punto)
@@ -156,10 +184,14 @@ function AplicacionMapa({ cuenta, onCerrarSesion }: PropsAplicacion) {
           puntos={datos.puntosFiltrados}
           coordenadasTemporales={mapa.coordenadasTemporales}
           puntoResaltado={mapa.puntoResaltado}
+          ubicacionActual={ubicacion.ubicacion}
+          siguiendoUbicacion={ubicacion.siguiendo}
+          errorUbicacion={ubicacion.error}
           onClicMapa={manejarClicMapa}
           onMapaListo={mapa.registrarMapa}
           onSeleccionar={manejarSeleccionar}
           onCentrar={mapa.centrarVista}
+          onIrAMiUbicacion={manejarIrAMiUbicacion}
         />
 
         {modalPersonalizado && (
